@@ -1,0 +1,236 @@
+{
+  "theme": {
+    "mode": "dark-first-with-toggle",
+    "default": "dark",
+    "aesthetic": "High-Precision Dark Cloud Operations Console (Linear meets Datadog/Grafana command center)",
+    "description": "Tactical dark palette with deep obsidian/charcoal surfaces, precise 1px subtle borders, crisp telemetry status colors (healthy emerald, warning amber, critical rose/red, info cyan), monospace data blocks for configs/logs, and zero-distraction utilitarian clarity."
+  },
+  "colors": {
+    "palette": {
+      "bg_base": "#0B0F17",
+      "bg_subtle": "#0F172A",
+      "bg_surface": "#131C2E",
+      "bg_card": "#182337",
+      "bg_card_hover": "#1E2B42",
+      "border_subtle": "#1E293B",
+      "border_medium": "#334155",
+      "border_highlight": "#475569",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#94A3B8",
+      "text_muted": "#64748B",
+      "text_code": "#E2E8F0"
+    },
+    "telemetry_status": {
+      "healthy": {
+        "badge_bg": "rgba(16, 185, 129, 0.12)",
+        "badge_text": "#34D399",
+        "border": "#059669",
+        "glow": "rgba(16, 185, 129, 0.35)",
+        "dot": "#10B981"
+      },
+      "warning": {
+        "badge_bg": "rgba(245, 158, 11, 0.14)",
+        "badge_text": "#FBBF24",
+        "border": "#D97706",
+        "glow": "rgba(245, 158, 11, 0.35)",
+        "dot": "#F59E0B"
+      },
+      "critical": {
+        "badge_bg": "rgba(244, 63, 94, 0.15)",
+        "badge_text": "#FB7185",
+        "border": "#E11D48",
+        "glow": "rgba(244, 63, 94, 0.4)",
+        "dot": "#F43F5E"
+      },
+      "info": {
+        "badge_bg": "rgba(14, 165, 233, 0.12)",
+        "badge_text": "#38BDF8",
+        "border": "#0284C7",
+        "glow": "rgba(14, 165, 233, 0.3)",
+        "dot": "#0EA5E9"
+      },
+      "neutral": {
+        "badge_bg": "rgba(100, 116, 139, 0.15)",
+        "badge_text": "#94A3B8",
+        "border": "#475569",
+        "dot": "#64748B"
+      }
+    },
+    "charts": {
+      "trend_errors": "#F43F5E",
+      "trend_warnings": "#F59E0B",
+      "trend_healthy": "#10B981",
+      "grid_lines": "#1E293B",
+      "tooltip_bg": "#0B0F17"
+    },
+    "rules": {
+      "no_raw_gradients": "Avoid garish saturated gradients. Surfaces use flat dark slate or subtle 1px inner strokes.",
+      "contrast_aa": "All body copy meets minimum 4.5:1 contrast against surface #131C2E or #0B0F17."
+    }
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Cabinet Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "body": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+    },
+    "scales": {
+      "h1": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-100",
+      "h2": "text-xl sm:text-2xl font-semibold tracking-tight text-slate-100",
+      "h3": "text-lg sm:text-xl font-medium text-slate-200",
+      "h4": "text-base font-medium text-slate-200",
+      "body": "text-sm text-slate-300 leading-relaxed",
+      "body_dense": "text-xs text-slate-300 leading-normal",
+      "label": "text-[11px] font-semibold uppercase tracking-wider text-slate-400",
+      "code_block": "font-mono text-xs sm:text-sm text-slate-200 leading-5"
+    }
+  },
+  "layout_architecture": {
+    "shell_structure": "Fixed AppShell with Left Sidebar navigation (collapsible or 250px on desktop), sticky top telemetry utility bar (cluster status, quick search CMD+K, active role badge, role switcher [Admin/Engineer/Reviewer], demo reset, dark/light toggle), and fluid scrollable main operations stage.",
+    "sidebar_navigation": [
+      {
+        "id": "nav-dashboard",
+        "label": "01 Operations Dashboard",
+        "path": "/dashboard",
+        "icon": "LayoutDashboard",
+        "summary": "High-level cluster telemetry, health counters, active incidents, error trends & activity ticker."
+      },
+      {
+        "id": "nav-infra",
+        "label": "02 Infrastructure Explorer",
+        "path": "/infrastructure",
+        "icon": "Network",
+        "summary": "Microservices topology graph, register new service, blast radius detection, detail inspector."
+      },
+      {
+        "id": "nav-config",
+        "label": "03 Configuration Intelligence",
+        "path": "/config-intelligence",
+        "icon": "FileCode2",
+        "summary": "Expected vs Actual diff inspector (JSON/YAML/.env), risk score calculator, audit trail."
+      },
+      {
+        "id": "nav-logs",
+        "label": "04 Log Intelligence",
+        "path": "/log-intelligence",
+        "icon": "FileTerminal",
+        "summary": "Log ingestion parser, fingerprint clustering, frequency graphs, root cause suggestions."
+      },
+      {
+        "id": "nav-incidents",
+        "label": "05 Incident Center",
+        "path": "/incidents",
+        "icon": "AlertTriangle",
+        "summary": "Incident commander, Open→Investigating→Resolved pipeline, post-mortem report exporter."
+      },
+      {
+        "id": "nav-recommendations",
+        "label": "06 Recommendations & AI",
+        "path": "/recommendations",
+        "icon": "Lightbulb",
+        "summary": "Automated runbooks, rule-based RCA, preventive actions, GenAI executive briefing."
+      },
+      {
+        "id": "nav-users",
+        "label": "Admin Users & RBAC",
+        "path": "/admin/users",
+        "icon": "Users",
+        "summary": "User directory, role management (Admin, Engineer, Reviewer), activity history audit."
+      }
+    ]
+  },
+  "sections_breakdown": {
+    "dashboard_01": {
+      "kpi_bar": "Dense 4-card metric row: Total Services (Healthy vs Degraded/Down), Active Incidents (P1/P2 count with pulsing indicator), Config Drift count (High Risk vs Low Risk), Deployments (Last 24h success rate).",
+      "chart_panel": "7-day error & warning frequency stacked bar or dual-area chart with interactive tooltip and time range toggles (24h, 7d, 30d).",
+      "recent_deployments": "Deployment status feed with commit hash, service name, environment, latency impact, and status badge.",
+      "live_activity_stream": "Real-time system events stream with filterable categories (Incident, Deployment, Config drift, Log spike)."
+    },
+    "infra_02": {
+      "topology_canvas": "Interactive SVG / Canvas microservices dependency graph with node health halos (Emerald, Amber, Rose), directional dependency arrows, and zoom/pan controls.",
+      "blast_radius_simulator": "Select any microservice to highlight 'Potentially Affected Services' upstream and downstream in highlighted warning strokes.",
+      "register_service_modal": "Form to register new service: name, tier (Tier-1 Critical, Tier-2, Tier-3), owner team, protocol, upstream/downstream dependencies, repository link.",
+      "detail_inspector_drawer": "Slide-out sheet detailing service uptime, p99 latency, recent commits, deployed version, and direct incident history."
+    },
+    "config_03": {
+      "editor_dual_pane": "Side-by-side or unified diff viewer for 'Expected / Production Baseline' vs 'Actual / Deployed'. Supports JSON, YAML, and .ENV formats with line numbers.",
+      "diff_highlighting": "Clear green additions (+), rose deletions (-), and amber modifications (~) with inline inline badge indicators.",
+      "risk_scoring_engine": "Calculated Risk Score (0-100) based on severity factors (e.g. DB password changed, replicas lowered to 0, timeout set to infinite, public access enabled).",
+      "config_history_timeline": "List of historical diff snapshots with revert/rollback recommendation button."
+    },
+    "logs_04": {
+      "ingestion_zone": "Drag-and-drop log uploader or paste log buffer with auto-format detection (Apache, Nginx, JSON Log, Winston, Kubelet). Sample log loader for instant demo.",
+      "fingerprint_grouping": "Aggregated error signature table: Error message signature, Count/Frequency, First seen, Last seen, Affected microservice.",
+      "severity_filters": "Multi-select badges: FATAL, ERROR, WARN, INFO, DEBUG.",
+      "suggested_rca": "Rule-based root cause hypothesis engine linking stack trace anomalies to potential infrastructure flaws."
+    },
+    "incidents_05": {
+      "lifecycle_pipeline": "Kanban or tabbed workflow: Open (New Alerts) -> Investigating (Assigned triage) -> Mitigating -> Resolved.",
+      "create_incident_modal": "Form allowing linking of specific Config Diffs and Log Error Groups directly to the incident record.",
+      "commander_view": "Real-time incident detail page: Timeline of actions/comments, Assigned Engineer dropdown, Sev level (SEV-1 Critical to SEV-4 Low), SLA timer countdown.",
+      "post_mortem_generator": "1-click exportable Markdown/PDF Post-Incident Review with executive summary, root cause, timeline of events, and preventative action items."
+    },
+    "recommendations_06": {
+      "rule_engine_cards": "Rule-based intelligence diagnostics: detects memory leaks, thread pool starvation, unindexed queries, and config drifts.",
+      "actionable_runbooks": "Step-by-step resolution checklists with expandable CLI commands (e.g., `kubectl rollout restart deployment/...`).",
+      "ai_briefing_toggle": "Interactive AI Operational Briefing modal synthesizing current active cluster health into a concise executive summary."
+    },
+    "admin_and_rbac": {
+      "rbac_roles": {
+        "Admin": "Full read/write/delete privileges across all systems, user management, and destructive action controls.",
+        "Engineer": "Can register services, trigger rollbacks, create/resolve incidents, and upload configs/logs.",
+        "Reviewer": "Read-only access. Actions like 'Resolve Incident', 'Revert Config', or 'Delete Service' display clean disabled states with tooltip: 'Reviewer role is read-only'."
+      },
+      "demo_reset": "Prominent utility button in the header to reset demo database/state back to a realistic pristine seeded cloud environment."
+    }
+  },
+  "motion_and_interactions": {
+    "principles": "Snappy, low-latency utility transitions (150ms-250ms ease-out). No slow decorative animations that delay operations triage.",
+    "hover_states": "Subtle border highlight (border-slate-800 to border-slate-600) and card elevation (-translate-y-[1px]).",
+    "pulsing_telemetry": "Active SEV-1 incidents and critical nodes feature a smooth CSS ring pulse: animate-pulse with rose glow.",
+    "modals_and_sheets": "Framer Motion slide-over from right edge for service details and incident commanders."
+  },
+  "testing_attributes_contract": {
+    "pattern": "All interactive inputs, buttons, filters, tabs, cards, and modal triggers must have data-testid attributes.",
+    "examples": [
+      "data-testid='login-submit-button'",
+      "data-testid='role-switcher-select'",
+      "data-testid='nav-dashboard-link'",
+      "data-testid='nav-infra-link'",
+      "data-testid='nav-config-link'",
+      "data-testid='nav-logs-link'",
+      "data-testid='nav-incidents-link'",
+      "data-testid='nav-recommendations-link'",
+      "data-testid='nav-users-link'",
+      "data-testid='demo-reset-button'",
+      "data-testid='kpi-total-services'",
+      "data-testid='kpi-active-incidents'",
+      "data-testid='kpi-config-drift'",
+      "data-testid='kpi-deployments-count'",
+      "data-testid='error-trend-chart'",
+      "data-testid='service-graph-canvas'",
+      "data-testid='blast-radius-toggle'",
+      "data-testid='register-service-button'",
+      "data-testid='config-diff-pane'",
+      "data-testid='config-risk-score-badge'",
+      "data-testid='log-upload-dropzone'",
+      "data-testid='log-severity-filter'",
+      "data-testid='incident-create-button'",
+      "data-testid='incident-status-select'",
+      "data-testid='incident-assignee-select'",
+      "data-testid='post-mortem-export-button'",
+      "data-testid='generate-ai-briefing-button'"
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build standard JavaScript React components (.js / .jsx) with Lucide React icons, Tailwind CSS, and Recharts.",
+    "All navigation must be easily accessible from the primary persistent AppShell sidebar with active indicator states.",
+    "Ensure dark mode is first-class and immersive, but provide a quick theme toggle in the top navbar for full accessibility.",
+    "Provide rich realistic mock data covering fintech/e-commerce microservices (auth-service, payment-gateway, order-processor, catalog-api, notification-worker, redis-cache, postgres-primary).",
+    "Pre-seed realistic incidents (e.g. SEV-1 Payment Gateway Timeout due to misconfigured connection pool, SEV-2 Auth Service Redis Outage).",
+    "Include sample buttons in Config and Log intelligence sections (e.g., 'Load Sample Payment Gateway Config Diff' and 'Load Sample Kubernetes OOM Logs') so evaluators can test instantly without needing to type or upload files manually.",
+    "Ensure Reviewer role enforces read-only mode cleanly with informative tooltips or disabled button badges.",
+    "Implement Sonner toasts for all mutations (Incident created, Service registered, Config saved, Demo state reset).",
+    "Never use raw unstyled HTML dropdowns; use custom styled UI dropdowns or Radix select with opaque dark backgrounds."
+  ]
+}

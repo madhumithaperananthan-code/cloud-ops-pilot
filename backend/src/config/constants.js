@@ -1,0 +1,16 @@
+module.exports = {
+  ROLES: ['admin', 'engineer', 'reviewer'],
+  WRITE_ROLES: ['admin', 'engineer'],
+  ENVIRONMENTS: ['production', 'staging', 'development'],
+  SERVICE_STATUSES: ['healthy', 'degraded', 'down'],
+  SERVICE_TIERS: ['tier-1', 'tier-2', 'tier-3'],
+  DEPLOYMENT_STATUSES: ['success', 'failed', 'rolled_back'],
+  SEVERITIES: ['critical', 'high', 'medium', 'low'],
+  INCIDENT_STATUSES: ['open', 'investigating', 'resolved'],
+  CONFIG_FORMATS: ['auto', 'json', 'yaml', 'env'],
+  LOG_LEVELS: ['FATAL', 'ERROR', 'WARN', 'INFO', 'DEBUG', 'UNKNOWN'],
+  MAX_LOGIN_ATTEMPTS: 5,
+  LOCK_MINUTES: 15,
+  MAX_LOG_BYTES: 2 * 1024 * 1024,
+  MAX_STORED_ENTRIES: 2000,
+};
