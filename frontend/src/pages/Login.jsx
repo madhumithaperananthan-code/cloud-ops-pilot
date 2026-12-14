@@ -10,12 +10,6 @@ import { FieldError } from "@/components/common/States";
 import { useAuth } from "@/hooks/useAuth";
 import { errorMessage, fieldErrors } from "@/services/api";
 
-const DEMO = [
-  { role: "Engineer", email: "engineer@opspilot.dev", password: "Engineer@12345" },
-  { role: "Reviewer", email: "reviewer@opspilot.dev", password: "Reviewer@12345" },
-  { role: "Admin", email: "admin@opspilot.dev", password: "Admin@12345" },
-];
-
 const STORY = ["Config drift detected", "Errors grouped", "Impact mapped", "Incident opened", "Root cause suggested", "Resolution documented"];
 
 const Field = ({ id, label, error, ...props }) => (
@@ -79,7 +73,7 @@ export default function Login() {
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm fade-up">
           <h2 className="font-display text-2xl font-bold text-slate-50">{mode === "login" ? "Sign in" : "Create account"}</h2>
-          <p className="mt-1 text-sm text-slate-500">{mode === "login" ? "Use a demo account or your own." : "New accounts start with read-only Reviewer access."}</p>
+          <p className="mt-1 text-sm text-slate-500">{mode === "login" ? "Sign in with your account." : "New accounts start with read-only Reviewer access."}</p>
           <Tabs value={mode} onValueChange={(v) => { setMode(v); setErrors({}); setFormError(""); }} className="mt-6">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login" data-testid="login-tab">Sign in</TabsTrigger>
@@ -95,20 +89,6 @@ export default function Login() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>{mode === "login" ? "Sign in" : "Create account"} <ArrowRight className="ml-1 h-4 w-4" /></>}
             </Button>
           </form>
-          {mode === "login" && (
-            <div className="mt-8">
-              <p className="eyebrow mb-2">Demo accounts</p>
-              <div className="grid grid-cols-3 gap-2">
-                {DEMO.map((d) => (
-                  <button key={d.role} type="button" data-testid={`demo-login-${d.role.toLowerCase()}`}
-                    onClick={() => setForm({ ...form, email: d.email, password: d.password })}
-                    className="rounded border border-slate-800 bg-slate-900/60 px-2 py-2 text-xs text-slate-300 transition-colors hover:border-sky-500/50 hover:text-sky-200">
-                    {d.role}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
     </div>

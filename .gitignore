@@ -91,3 +91,8 @@ frontend/node_modules/.cache/default-development/7.pack
 credentials.json
 *.key
 .credentials
+
+# Environment files (keep examples tracked)
+.env
+.env.*
+!.env.example

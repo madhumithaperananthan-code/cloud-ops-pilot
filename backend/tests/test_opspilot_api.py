@@ -8,9 +8,9 @@ import requests
 BASE_URL = os.environ.get('REACT_APP_BACKEND_URL').rstrip('/')
 API = f"{BASE_URL}/api"
 
-ADMIN = ("admin@opspilot.dev", "Admin@12345")
-ENG = ("engineer@opspilot.dev", "Engineer@12345")
-REV = ("reviewer@opspilot.dev", "Reviewer@12345")
+ADMIN = (os.environ.get("ADMIN_EMAIL", ""), os.environ.get("ADMIN_PASSWORD", ""))
+ENG = (os.environ.get("ENGINEER_EMAIL", ""), os.environ.get("ENGINEER_PASSWORD", ""))
+REV = (os.environ.get("REVIEWER_EMAIL", ""), os.environ.get("REVIEWER_PASSWORD", ""))
 
 
 def login(creds):

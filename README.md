@@ -106,42 +106,31 @@ backend/
 
 ## 5. Setup & installation
 
-Prerequisites: **Node.js 20+**, **Yarn**, and **MongoDB** (local or Atlas).
+Prerequisites: **Node.js 20+**, **Yarn 1.22**, and a MongoDB Atlas cluster (or another MongoDB deployment).
 
 ```bash
-git clone <your-repo-url> opspilot && cd opspilot
-
-# Backend
-cd backend
+git clone <your-repo-url> opspilot
+cd opspilot/backend
 yarn install
-cp .env.example .env    # then edit the values
 ```
 
-`backend/.env`:
+Create the backend environment file from the tracked placeholder example:
 
-```
-MONGO_URL=mongodb://localhost:27017
-DB_NAME=opspilot
-NODE_PORT=8002
-CORS_ORIGINS=*
-JWT_SECRET=change-me-to-a-long-random-string
-JWT_EXPIRES_IN=12h
-ADMIN_EMAIL=admin@opspilot.dev
-ADMIN_PASSWORD=Admin@12345
-ENGINEER_EMAIL=engineer@opspilot.dev
-ENGINEER_PASSWORD=Engineer@12345
-REVIEWER_EMAIL=reviewer@opspilot.dev
-REVIEWER_PASSWORD=Reviewer@12345
-# Optional, AI summary only:
-# LLM_BRIDGE_URL=...   BRIDGE_SECRET=...
+```powershell
+Copy-Item .env.example .env
 ```
 
-```bash
-# Frontend
-cd ../frontend
-yarn install
-echo "REACT_APP_BACKEND_URL=http://localhost:8002" > .env
-```
+On macOS or Linux, use `cp .env.example .env`. Edit `backend/.env` locally and replace the Atlas URI placeholder. The backend loads this file at startup; `.env` is ignored by Git. Never commit actual credentials.
+
+### MongoDB Atlas
+
+1. In Atlas, create a database user with access to the database you choose, and allow your development machine's IP address in Network Access.
+2. In the cluster's connection instructions, select the application connection string and copy its `mongodb+srv://...` URI into `MONGO_URL`. Replace the username, password and cluster host placeholders with the values Atlas provides. URL-encode special characters in the password as required by MongoDB connection URI syntax.
+3. Set `DB_NAME` separately to the database name OpsPilot should use. The application passes this option to Mongoose; the database name does not need to be embedded in `MONGO_URL`.
+4. Set a private, unpredictable `JWT_SECRET` for local use. For example, generate one locally with Node.js: `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64'))"`, then paste its output into your ignored `backend/.env`. Do not share or commit it.
+5. `CORS_ORIGINS` should include the local frontend origin, normally `http://localhost:3000`. Optional demo account email/password pairs can be set in `backend/.env`; configure unique passwords before starting if you want the seeded admin, engineer and reviewer accounts. No default passwords are provided here. The optional `LLM_BRIDGE_URL` and `BRIDGE_SECRET` are only needed for AI summaries.
+
+The frontend has its own local environment file and no checked-in frontend example. From `frontend/`, create `.env` with `REACT_APP_BACKEND_URL=http://localhost:8002`; this variable is read by the React API client. It is also ignored by Git.
 
 ## 6. Running
 
@@ -156,18 +145,18 @@ cd frontend && yarn start     # http://localhost:3000
 cd backend && yarn test
 ```
 
-On first start the API creates the three demo accounts and seeds a sample workspace: 6 services, deployments, a past log and a resolved incident. Admins can restore this state at any time with **Reset demo**.
+On first start the API creates only demo accounts whose email and password pairs are configured in `backend/.env`, then seeds a sample workspace if it is empty: 6 services, deployments, a past log and a resolved incident. Admins can restore this state at any time with **Reset demo**.
 
 ## 7. Demo walkthrough: "database port changed"
 
-1. Sign in as **Engineer** (`engineer@opspilot.dev` / `Engineer@12345`).
+1. Sign in with the engineer account configured in your local `backend/.env`.
 2. **Infrastructure → Register service**: `orders-api`, depends on `orders-db`, used by `api-gateway`.
 3. **Config Intelligence → Load sample → Compare**. `database.port` 5432 → 5433 is flagged **high**.
 4. **Log Intelligence → Upload sample log**. 24 × `ECONNREFUSED orders-db:<num>` collapse into **one group**, with the suggested cause *"target dependency unreachable — wrong host/port"*.
 5. **Infrastructure → orders-db → status: down**. `orders-api` and `api-gateway` become **potentially affected**.
 6. **Create incident from this group**, then also link the config comparison. The analysis shows a **high-confidence** cause: *"Configuration change to database.port (5432 → 5433) is causing …"*, plus restore steps and affected services.
 7. Move the status to Investigating, add notes, then **Resolve** ("Restored database.port to 5432") → **Report** → download.
-8. Sign in as **Reviewer**. Everything is visible, edit buttons are locked, and direct API calls return `403 FORBIDDEN`.
+8. Sign in with the reviewer account configured in your local `backend/.env`. Everything is visible, edit buttons are locked, and direct API calls return `403 FORBIDDEN`.
 
 ## 8. Main API endpoints
 
@@ -202,31 +191,38 @@ On first start the API creates the three demo accounts and seeds a sample worksp
 
 Saved filters and search, CSV export, notifications to the assignee, comparing whole environments (staging vs production), live health checks, real cloud and log-source integrations, and multi-tenant organisations.
 
-## 12. Screenshots / demo
 
-> _Add screenshots of each section and a short demo video (Loom/YouTube) here._
 
-## 13. AI development experience: Code0
+## 12. AI development experience: Code0
 
-> _To be completed by the developer. Document 3–5 real activities where you used the Code0 VS Code extension. Use this template for each one._
 
-### Activity 1: _title_
-- **Task:** _what you asked Code0 to do_
-- **How it helped:** _…_
-- **What I verified independently:** _tests run, manual checks, code reviewed…_
-- **Outcome:** _…_
+### Activity 1: Backend Architecture Exploration
 
-### Activity 2: _title_
-- **Task:** …
-- **How it helped:** …
-- **What I verified independently:** …
-- **Outcome:** …
+- **Task:** Asked Code0 to inspect the existing OpsPilot Express backend and explain the server entry point, routes, controllers, middleware, authentication flow, MongoDB connection, Mongoose models, and React-to-Express request flow.
+- **How it helped:** Code0 provided a structured explanation of the backend architecture, identified the responsibilities of important source files, and explained how frontend requests reach the database.
+- **What I verified independently:** Reviewed the referenced files, including `backend/src/server.js`, `backend/src/app.js`, `backend/src/routes/index.js`, `backend/src/middleware/auth.js`, `backend/src/config/db.js`, and the Mongoose model files.
+- **Outcome:** Improved my understanding of the application's architecture and the interaction between the React frontend, Express backend, authentication middleware, and MongoDB.
 
-### Activity 3: _title_
-- **Task:** …
-- **How it helped:** …
-- **What I verified independently:** …
-- **Outcome:** …
+### Activity 2: Authentication and Security Review
+
+- **Task:** Asked CodeZero to review OpsPilot's registration, login, password hashing, JWT authentication, role-based authorization, and security weaknesses.
+- **How it helped:** CodeZero traced the authentication flow through the Express controllers, middleware, routes, and Mongoose user model. It identified two vulnerabilities: JWT exposure through localStorage with no token revocation, and email enumeration during registration. It also identified account lockout and missing request throttling as security concerns.
+- **What I verified independently:** Reviewed `backend/src/controllers/authController.js`, `backend/src/middleware/auth.js`, `backend/src/routes/index.js`, `backend/src/models/User.js`, and `backend/src/config/constants.js`.
+- **Outcome:** Improved my understanding of JWT authentication, password security, role-based access control, and common web application security risks. No files were modified.
+
+### Activity 3: MongoDB Data Model and Relationship Analysis
+
+- **Task:** Asked CodeZero to inspect the Mongoose models, database relationships, references, CRUD operations, indexes, validation rules, and timestamps in OpsPilot.
+- **How it helped:** CodeZero explained the seven Mongoose models and their relationships. It identified data-integrity concerns, including dangling references after service or log deletion, non-transactional mutations, and missing indexes for some related-document queries.
+- **What I verified independently:** Reviewed the model files under `backend/src/models/`, database configuration in `backend/src/config/db.js`, and the relevant service, incident, and log controllers.
+- **Outcome:** Improved my understanding of MongoDB schema design, document references, population, indexing, validation, and referential integrity. No files or database records were modified.
+
+### Activity 4: Log Parsing and Error Grouping Analysis
+
+- **Task:** Asked CodeZero to inspect OpsPilot's log upload, validation, parsing, error-level normalization, fingerprinting, grouping, MongoDB storage, and error suggestion implementation.
+- **How it helped:** CodeZero explained how Multer receives log files, how JSON and text formats are parsed, how similar errors are grouped using fingerprints, and how rule-based suggestions identify possible causes. It also identified limitations involving multiline logs, timestamp handling, fingerprint normalization, and the 2,000-entry storage limit.
+- **What I verified independently:** Reviewed `backend/src/middleware/upload.js`, `backend/src/controllers/logController.js`, `backend/src/services/logParser.js`, `backend/src/models/LogUpload.js`, `backend/src/services/knowledgeBase.js`, and `backend/tests/logParser.test.js`.
+- **Outcome:** Improved my understanding of log processing, error aggregation, pattern matching, MongoDB storage, and the limitations of rule-based log analysis. No files or database records were modified.
 
 ---
 
