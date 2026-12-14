@@ -34,7 +34,10 @@ export const ServiceFormDialog = ({ open, onOpenChange, services, initial, onSav
     setForm(initial ? { ...EMPTY, ...initial, dependencies: initial.dependencies.map((d) => d.id), usedBy: [] } : EMPTY);
   }, [open, initial]);
 
-  const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v?.target ? v.target.value : v }));
+  const set = (k) => (v) => {
+    setForm((f) => ({ ...f, [k]: v?.target ? v.target.value : v }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+  };
   const others = services.filter((s) => s.id !== initial?.id).map((s) => ({ value: s.id, label: s.name, hint: `${s.environment} · ${s.status}`, testKey: s.name }));
 
   const submit = async (e) => {

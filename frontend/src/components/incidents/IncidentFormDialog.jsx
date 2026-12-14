@@ -43,7 +43,10 @@ export const IncidentFormDialog = ({ open, onOpenChange, prefill, onCreated }) =
     });
   }, [open, prefill]);
 
-  const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v?.target ? v.target.value : v }));
+  const set = (k) => (v) => {
+    setForm((f) => ({ ...f, [k]: v?.target ? v.target.value : v }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+  };
   const configOptions = (configs.data?.comparisons || []).map((c) => ({ value: c.id, label: c.name, hint: `risk ${c.riskScore} · ${c.differences.length} changes`, testKey: c.id }));
   const groupOptions = (logs.data?.logs || []).flatMap((l) => l.groups.filter((g) => ["FATAL", "ERROR", "WARN"].includes(g.level))
     .map((g, i) => ({ value: groupKey(l.id, g.fingerprint), label: `[${g.level}] ${g.signature}`, hint: `${l.fileName} · ${g.count}×`, testKey: `${l.fileName}-${i}` })));

@@ -58,6 +58,17 @@ async function resolveLinks({ serviceId, assigneeId, linkedConfigIds, linkedLogG
   return out;
 }
 
+// Retries on the unique index if two incidents are created at the same moment.
+async function createWithNextNumber(data, attempts = 3) {
+  const last = await Incident.findOne().sort({ number: -1 }).select('number');
+  try {
+    return await Incident.create({ ...data, number: (last?.number || 0) + 1 });
+  } catch (err) {
+    if (err.code === 11000 && attempts > 1) return createWithNextNumber(data, attempts - 1);
+    throw err;
+  }
+}
+
 async function list(req, res) {
   const filter = {};
   if (['open', 'investigating', 'resolved'].includes(req.query.status)) filter.status = req.query.status;
@@ -75,14 +86,13 @@ async function get(req, res) {
 async function create(req, res) {
   const { title, description, severity } = req.body;
   const links = await resolveLinks(req.body);
-  const last = await Incident.findOne().sort({ number: -1 }).select('number');
   const timeline = [entry(req.user, 'created', `Incident created by ${req.user.name}`)];
   if (links.assignee) timeline.push(entry(req.user, 'assignment', `Assigned to ${links.assignee.name}`));
   if (links.linkedConfigs.length || links.linkedLogGroups.length) {
     timeline.push(entry(req.user, 'link', `Linked ${links.linkedConfigs.length} config comparison(s) and ${links.linkedLogGroups.length} error group(s)`));
   }
-  const incident = await Incident.create({
-    number: (last?.number || 0) + 1, title, description, severity, status: 'open',
+  const incident = await createWithNextNumber({
+    title, description, severity, status: 'open',
     ...links, assignee: links.assignee?._id || null, reporter: req.user._id, timeline,
   });
   await recordActivity(req.user, 'incident.created', 'incident', incident._id, `${req.user.name} opened ${label(incident)} "${title}" (${severity})`);
@@ -145,6 +155,7 @@ async function resolve(req, res) {
   incident.status = 'resolved';
   incident.resolution = { rootCause, fix, preventiveActions, resolvedByName: req.user.name, resolvedAt: new Date() };
   incident.timeline.push(entry(req.user, 'resolution', `Resolved: ${fix}`));
+  incident.aiSummary = undefined; // summary described the unresolved state; regenerate if needed
   await incident.save();
   await recordActivity(req.user, 'incident.resolved', 'incident', incident._id, `${req.user.name} resolved ${label(incident)}`);
   const full = await loadIncident(incident._id);

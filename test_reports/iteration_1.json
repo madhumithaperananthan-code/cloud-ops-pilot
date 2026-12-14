@@ -1,0 +1,50 @@
+{
+  "summary": "First full E2E run of OpsPilot (Express/Mongoose API behind FastAPI proxy + React UI). I reset the demo as admin at the start. Backend: 16 of 16 pytest tests pass (auth, register gives reviewer, 401/403/409/429 lockout on a fresh TEST user, VALIDATION_ERROR details, invalid ObjectId 400, service CRUD and deployments, config compare with database.port high, log upload with ECONNREFUSED x24 and non-.log rejected, incident lifecycle with transition guard, notes, resolve, 409 on resolving twice, report, insights, activity). Node unit tests: 12 of 12 pass. Frontend: the whole demo story works. Covered: login (invalid credentials error, demo buttons), dashboard KPIs, chart and activity; registering orders-api with its dependency and used-by links (graph and table); duplicate service toast; marking orders-db down, after which orders-api and api-gateway show 'at risk'; config sample, compare, diff row, risk 38 and history; invalid JSON shows inline and toast errors; 'Create incident from this' opens a prefilled dialog. Logs: sample upload with 9 groups, severity filters, expanding the ECONNREFUSED group shows the suggestion, parsed lines tab, .json rejected. Incident: created as critical on orders-api, assigned to Maya, with the config and ECONNREFUSED group linked; analysis shows a high-confidence database.port cause, a 'restore 5432' step and api-gateway affected; status changed to investigating, note added, AI summary generated (~10s), resolved, report and .md download. Also: Recommendations patterns and lessons, Activity filters, reviewer banner and disabled lock buttons, admin role change persisted, self role select disabled, demo reset brings back 6 services. I found no critical bugs, only minor UX issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/configs/compare", "issue": "Unparseable config returns 422 UNPROCESSABLE, not 400. The message is clear and it may be intended; just make sure the docs match."},
+      {"endpoint": "POST /api/incidents", "issue": "The incident number is computed with findOne(sort number desc)+1. Two concurrent creates hit the unique index and one gets a 409, with no retry."},
+      {"endpoint": "users", "issue": "There is no delete-user endpoint, so self-registered TEST_ accounts cannot be removed, and demo reset does not remove them either."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "IncidentDetail assignee control", "issue": "Right after an incident is created and the app navigates to its page, the Assignee select is blank for a moment until /users/assignable loads (Radix Select gets a value with no matching item). It fills in correctly after the load.", "selector": "[data-testid='incident-assignee-control']", "priority": "LOW"},
+      {"component": "IncidentFormDialog", "issue": "The server-side title error 'Title must be at least 5 characters' stays under the field after the user types a valid title, until the next submit.", "selector": "[data-testid='incident-title-error']", "priority": "LOW"},
+      {"component": "Register form", "issue": "Submitting an empty password shows only 'Password must contain a number' and not the min-length message (only the last zod issue per field is shown).", "selector": "[data-testid='login-password-error']", "priority": "LOW"},
+      {"component": "Config history (reviewer)", "issue": "The lock icon on the disabled delete button overlaps the risk score badge.", "selector": "[data-testid^='config-delete-']", "priority": "LOW"},
+      {"component": "Logs page (reviewer)", "issue": "On first load, the 'No logs uploaded' / 'Select or upload a log' empty state shows briefly before the data arrives. A loading state should be shown instead.", "selector": "[data-testid='log-upload-list']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Post-incident report", "issue": "The report includes the AI summary generated earlier, which still says the incident is 'currently investigating' after it has been resolved. Mark the summary as stale or regenerate it on resolve.", "affected_selectors": ["[data-testid='report-content']"]}
+    ],
+    "design_issues": [
+      {"screen": "Mobile 390px Infrastructure", "issues": ["The page overflows horizontally (scrollWidth 454 vs 390). The services table and graph should scroll inside their own container."]},
+      {"screen": "Mobile nav", "issues": ["The top nav shows only the numbers 01-06 with no labels or icons, and Activity History is missing on mobile."]},
+      {"screen": "Accessibility", "issues": ["Console warning: 'DialogContent requires a DialogTitle'. One dialog or sheet (probably the ServiceDetailSheet) is missing a title."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_opspilot_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: show a placeholder or the current assignee name in the incident Assignee select until the users list loads",
+    "Clear field errors on input change in IncidentFormDialog and the auth forms",
+    "Fix the mobile horizontal overflow on Infrastructure and make the mobile nav labels clearer",
+    "Add a DialogTitle (or a VisuallyHidden one) to the dialog or sheet that is missing it",
+    "Consider flagging the AI summary as stale after status changes, or leaving it out of the report",
+    "Fix the lock icon overlapping the risk badge in reviewer config history"
+  ],
+  "critical_code_review_comments": [
+    "The architecture is clean: zod validation, a single error shape, RBAC enforced on the server, and toJSON hiding _id and passwordHash.",
+    "Login lockout resets failedLoginAttempts to 0 when it locks, which is fine. Login also returns the same message for unknown and known emails (good).",
+    "The incident-number race noted above: use an atomic counter (findOneAndUpdate $inc) instead of findOne+1.",
+    "Editing any file under /app/backend (including tests) triggers a uvicorn reload that briefly returns 503 while node respawns. Test agents should wait a few seconds after editing test files."
+  ],
+  "updated_files": ["/app/backend/tests/test_opspilot_api.py"],
+  "success_rate": {"backend": "100% (16/16 pytest + 12/12 node unit)", "frontend": "~97% (all requested flows pass; minor UX issues only)"},
+  "test_credentials": "Used /app/memory/test_credentials.md (admin/engineer/reviewer). No demo account was locked; the lockout test used a fresh TEST user.",
+  "seed_data_creation": "Created 4 TEST_ users (test_*@example.com, test_ui_*@example.com). They cannot be deleted because there is no endpoint. One was promoted to engineer during the role-change test. Incidents, configs and logs created during testing were cleared by the final admin demo reset (part of the requested test), so the workspace is back to baseline (6 services).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=... python -m pytest tests/test_opspilot_api.py -n 0. Responses use 'id' (not _id). Errors are shaped {error:{code,message,details}}. Do POST /api/demo/reset as admin first. Wait ~8s after editing backend files (proxy reload gives a 503). Shadcn Select options: click the trigger testid, then get_by_role('option', name=...). Checkbox lists use the testid pattern <list>-option-<label>."
+}

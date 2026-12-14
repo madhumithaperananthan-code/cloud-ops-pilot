@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
-import { Eye, LogOut, RotateCcw } from "lucide-react";
+import { Eye, History, LogOut, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,7 +52,11 @@ export const Topbar = () => {
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0F17]/85 backdrop-blur-xl">
       <div className="flex items-center gap-3 px-5 py-3 md:px-10">
         <nav className="flex gap-1 overflow-x-auto md:hidden">
-          {NAV.map((n) => <NavLink key={n.to} to={n.to} className="rounded px-2 py-1 font-mono text-xs text-slate-400">{n.n}</NavLink>)}
+          {[...NAV, { to: "/activity", label: "Activity", icon: History }].map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} title={label} className={({ isActive }) => `flex shrink-0 items-center gap-1 rounded px-2 py-1 text-[11px] ${isActive ? "bg-sky-500/10 text-sky-200" : "text-slate-400"}`}>
+              <Icon className="h-3.5 w-3.5" />{label.split(" ")[0]}
+            </NavLink>
+          ))}
         </nav>
         <div className="hidden items-center gap-2 font-mono text-xs text-slate-500 md:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> workspace online

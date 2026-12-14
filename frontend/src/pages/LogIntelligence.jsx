@@ -3,7 +3,7 @@ import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader, Panel } from "@/components/common/PageHeader";
-import { AsyncView, EmptyState } from "@/components/common/States";
+import { AsyncView, EmptyState, LoadingState } from "@/components/common/States";
 import { GuardedButton } from "@/components/common/GuardedButton";
 import { LogUploader } from "@/components/logs/LogUploader";
 import { LogEntries, LogGroups, SeverityFilter } from "@/components/logs/LogGroups";
@@ -63,7 +63,7 @@ export default function LogIntelligence() {
         <div className="space-y-6">
           <Panel eyebrow="ingest" title="Upload log file"><LogUploader services={services.data?.services || []} onUploaded={(l) => { logs.reload(); setSelected(l.id); }} /></Panel>
           <Panel eyebrow="history" title="Uploaded logs">
-            {items.length === 0 ? <EmptyState title="No logs uploaded" /> : (
+            {!loaded ? <LoadingState /> : items.length === 0 ? <EmptyState title="No logs uploaded" /> : (
               <ul data-testid="log-upload-list" className="space-y-2">
                 {items.map((l) => (
                   <li key={l.id}>
@@ -78,7 +78,7 @@ export default function LogIntelligence() {
             )}
           </Panel>
         </div>
-        <div>{selected ? <LogDetail key={selected} id={selected} onDeleted={() => { setSelected(null); logs.reload(); }} /> : <EmptyState title="Select or upload a log" hint="Try the sample log to see grouping in action." />}</div>
+        <div>{!loaded ? null : selected ? <LogDetail key={selected} id={selected} onDeleted={() => { setSelected(null); logs.reload(); }} /> : <EmptyState title="Select or upload a log" hint="Try the sample log to see grouping in action." />}</div>
       </div>
     </>
   );

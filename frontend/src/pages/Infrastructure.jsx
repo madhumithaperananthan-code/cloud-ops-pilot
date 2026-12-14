@@ -59,7 +59,7 @@ export default function Infrastructure() {
                 <span className="text-amber-300">- - amber node = potentially affected</span><span className="text-sky-300">blue = blast radius of selected</span>
               </div>
             </Panel>
-            <Panel eyebrow={`${services.length} registered`} title="Services"><ServiceTable services={services} onSelect={setSelected} /></Panel>
+            <Panel eyebrow={`${services.length} registered`} title="Services"><div className="scroll-thin overflow-x-auto"><ServiceTable services={services} onSelect={setSelected} /></div></Panel>
           </div>
         )}
       </AsyncView>

@@ -33,7 +33,8 @@ export const errorMessage = (err) =>
 
 export const fieldErrors = (err) => {
   const details = err?.response?.data?.error?.details;
-  return Array.isArray(details) ? Object.fromEntries(details.map((d) => [d.field, d.message])) : {};
+  if (!Array.isArray(details)) return {};
+  return details.reduce((acc, d) => (acc[d.field] ? acc : { ...acc, [d.field]: d.message }), {});
 };
 
 export const downloadText = (fileName, text) => {

@@ -108,6 +108,7 @@ export const ServiceDetailSheet = ({ serviceId, refreshKey, onClose, ...handlers
   return (
     <Sheet open={Boolean(serviceId)} onOpenChange={(o) => !o && onClose()}>
       <SheetContent data-testid="service-detail-sheet" className="scroll-thin w-full overflow-y-auto border-slate-800 bg-[#0F172A] sm:max-w-lg">
+        <SheetTitle className="sr-only">Service details</SheetTitle>
         <AsyncView data={data?.service?.id === serviceId ? data : null} loading={loading} error={error} onRetry={reload}>
           {(d) => <Detail data={d} reload={reload} {...handlers} />}
         </AsyncView>

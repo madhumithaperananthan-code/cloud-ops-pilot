@@ -37,7 +37,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to={location.state?.from || "/dashboard"} replace />;
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => { setForm({ ...form, [k]: e.target.value }); setErrors({ ...errors, [k]: undefined }); };
 
   const submit = async (e) => {
     e.preventDefault();

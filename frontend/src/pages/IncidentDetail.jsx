@@ -38,7 +38,7 @@ const Controls = ({ incident, onPatch }) => {
       <Control label="Status" value={incident.status} testId="incident-status-select" disabled={!canEdit} items={statusItems} onChange={(v) => v !== incident.status && onPatch({ status: v })} />
       <Control label="Severity" value={incident.severity} testId="incident-severity-control" disabled={!canEdit} items={["critical", "high", "medium", "low"].map((s) => [s, s])} onChange={(v) => onPatch({ severity: v })} />
       <Control label="Assignee" value={incident.assignee?.id || "none"} testId="incident-assignee-control" disabled={!canEdit}
-        items={[["none", "Unassigned"], ...(users.data?.users || []).map((u) => [u.id, u.name])]} onChange={(v) => onPatch({ assigneeId: v === "none" ? null : v })} />
+        items={[["none", "Unassigned"], ...(users.data?.users || (incident.assignee ? [incident.assignee] : [])).map((u) => [u.id, u.name])]} onChange={(v) => onPatch({ assigneeId: v === "none" ? null : v })} />
     </div>
   );
 };
@@ -56,7 +56,7 @@ const AiSummary = ({ incident, onDone }) => {
         {busy ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Bot className="mr-1 h-3.5 w-3.5" />}{incident.aiSummary?.text ? "Regenerate" : "Generate"}
       </GuardedButton>}>
       {incident.aiSummary?.text
-        ? <><p data-testid="ai-summary-text" className="whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{incident.aiSummary.text}</p><p className="mt-2 font-mono text-[11px] text-slate-500">generated {fmtDate(incident.aiSummary.generatedAt)}</p></>
+        ? <><p data-testid="ai-summary-text" className="whitespace-pre-wrap text-sm leading-relaxed text-slate-300">{incident.aiSummary.text.replace(/\*\*|`/g, "")}</p><p className="mt-2 font-mono text-[11px] text-slate-500">generated {fmtDate(incident.aiSummary.generatedAt)}</p></>
         : <p className="text-sm text-slate-500">Plain-language summary written by AI from the rule-based analysis. The analysis above works without it.</p>}
     </Panel>
   );
